@@ -1,0 +1,3618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Tracker</title>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+    /* =========================================================
+       PERSONAL EXPENSE TRACKER
+       Recruiter-Focused Fintech UI
+       ========================================================= */
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --primary-light: #eef2ff;
+
+        --success: #10b981;
+        --success-light: #ecfdf5;
+
+        --danger: #ef4444;
+        --danger-light: #fef2f2;
+
+        --warning: #f59e0b;
+        --warning-light: #fffbeb;
+
+        --bg: #f5f7fb;
+        --card: rgba(255, 255, 255, 0.92);
+        --text: #111827;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+
+        --shadow-sm:
+            0 2px 8px rgba(15, 23, 42, 0.05);
+
+        --shadow-md:
+            0 8px 30px rgba(15, 23, 42, 0.08);
+
+        --shadow-lg:
+            0 20px 50px rgba(15, 23, 42, 0.12);
+
+        --radius: 18px;
+    }
+
+
+    /* =========================================================
+       RESET
+       ========================================================= */
+
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont,
+                     'Segoe UI', sans-serif;
+
+        background:
+            radial-gradient(
+                circle at 10% 10%,
+                rgba(99, 102, 241, 0.08),
+                transparent 25%
+            ),
+
+            radial-gradient(
+                circle at 90% 20%,
+                rgba(16, 185, 129, 0.06),
+                transparent 25%
+            ),
+
+            var(--bg);
+
+        color: var(--text);
+
+        line-height: 1.6;
+
+        min-height: 100vh;
+
+        transition:
+            background 0.3s ease,
+            color 0.3s ease;
+    }
+
+
+    /* =========================================================
+       SCROLLBAR
+       ========================================================= */
+
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #c7cad4;
+        border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+    }
+
+
+    /* =========================================================
+       MAIN CONTAINER
+       ========================================================= */
+
+    .container {
+        width: min(94%, 1400px);
+        margin: auto;
+        padding: 30px 0 80px;
+    }
+
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+
+    header {
+        position: relative;
+
+        overflow: hidden;
+
+        background:
+            linear-gradient(
+                135deg,
+                #4f46e5 0%,
+                #6366f1 45%,
+                #7c3aed 100%
+            );
+
+        color: white;
+
+        padding: 32px;
+
+        border-radius: 24px;
+
+        margin-bottom: 28px;
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        gap: 20px;
+
+        box-shadow:
+            0 20px 45px rgba(79, 70, 229, 0.25);
+    }
+
+
+    header::before {
+        content: "";
+
+        position: absolute;
+
+        width: 300px;
+        height: 300px;
+
+        right: -100px;
+        top: -160px;
+
+        background: rgba(255, 255, 255, 0.12);
+
+        border-radius: 50%;
+    }
+
+
+    header::after {
+        content: "";
+
+        position: absolute;
+
+        width: 180px;
+        height: 180px;
+
+        right: 180px;
+        bottom: -130px;
+
+        background: rgba(255, 255, 255, 0.08);
+
+        border-radius: 50%;
+    }
+
+
+    header > div {
+        position: relative;
+        z-index: 2;
+    }
+
+
+    header h1 {
+        font-size: clamp(24px, 4vw, 34px);
+
+        font-weight: 800;
+
+        letter-spacing: -1px;
+
+        margin-bottom: 6px;
+    }
+
+
+    header p {
+        color: rgba(255, 255, 255, 0.82);
+
+        font-size: 14px;
+    }
+
+
+    .dark-btn {
+        position: relative;
+        z-index: 3;
+
+        background: rgba(255, 255, 255, 0.15);
+
+        backdrop-filter: blur(10px);
+
+        border: 1px solid rgba(255, 255, 255, 0.25);
+
+        color: white;
+
+        padding: 11px 17px;
+
+        border-radius: 12px;
+
+        transition: 0.25s ease;
+    }
+
+
+    .dark-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+
+        transform: translateY(-2px);
+    }
+
+
+    /* =========================================================
+       DASHBOARD CARDS
+       ========================================================= */
+
+    .cards {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(200px, 1fr));
+
+        gap: 16px;
+
+        margin-bottom: 24px;
+    }
+
+
+    .card {
+        position: relative;
+
+        overflow: hidden;
+
+        background: var(--card);
+
+        backdrop-filter: blur(12px);
+
+        padding: 21px;
+
+        border-radius: var(--radius);
+
+        border: 1px solid rgba(255, 255, 255, 0.7);
+
+        box-shadow: var(--shadow-sm);
+
+        transition:
+            transform 0.25s ease,
+            box-shadow 0.25s ease;
+    }
+
+
+    .card:hover {
+        transform: translateY(-5px);
+
+        box-shadow: var(--shadow-md);
+    }
+
+
+    .card::after {
+        content: "";
+
+        position: absolute;
+
+        width: 70px;
+        height: 70px;
+
+        right: -30px;
+        top: -30px;
+
+        border-radius: 50%;
+
+        background: var(--primary-light);
+    }
+
+
+    .card h3 {
+        position: relative;
+        z-index: 2;
+
+        font-size: 12px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.7px;
+
+        color: var(--muted);
+
+        font-weight: 700;
+
+        margin-bottom: 8px;
+    }
+
+
+    .card p {
+        position: relative;
+        z-index: 2;
+
+        font-size: 25px;
+
+        font-weight: 800;
+
+        letter-spacing: -0.5px;
+    }
+
+
+    .income {
+        color: var(--success) !important;
+    }
+
+
+    .expense {
+        color: var(--danger) !important;
+    }
+
+
+    .balance {
+        color: var(--primary) !important;
+    }
+
+
+    /* =========================================================
+       SECTIONS
+       ========================================================= */
+
+    .section {
+        background: var(--card);
+
+        backdrop-filter: blur(12px);
+
+        padding: 25px;
+
+        border-radius: var(--radius);
+
+        margin-bottom: 22px;
+
+        border: 1px solid rgba(255, 255, 255, 0.7);
+
+        box-shadow: var(--shadow-sm);
+
+        transition:
+            background 0.3s ease,
+            box-shadow 0.3s ease;
+    }
+
+
+    .section:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+
+    .section h2 {
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        font-size: 19px;
+
+        font-weight: 800;
+
+        letter-spacing: -0.3px;
+
+        margin-bottom: 20px;
+    }
+
+
+    /* =========================================================
+       FORMS
+       ========================================================= */
+
+    .form-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(180px, 1fr));
+
+        gap: 12px;
+    }
+
+
+    input,
+    select {
+        width: 100%;
+
+        padding: 12px 14px;
+
+        border: 1px solid var(--border);
+
+        border-radius: 11px;
+
+        background: white;
+
+        color: var(--text);
+
+        font-family: inherit;
+
+        font-size: 13px;
+
+        outline: none;
+
+        transition:
+            border 0.2s ease,
+            box-shadow 0.2s ease,
+            transform 0.2s ease;
+    }
+
+
+    input:hover,
+    select:hover {
+        border-color: #c7cad4;
+    }
+
+
+    input:focus,
+    select:focus {
+        border-color: var(--primary);
+
+        box-shadow:
+            0 0 0 4px rgba(99, 102, 241, 0.12);
+    }
+
+
+    input::placeholder {
+        color: #9ca3af;
+    }
+
+
+    /* =========================================================
+       BUTTONS
+       ========================================================= */
+
+    button {
+        border: none;
+
+        padding: 11px 16px;
+
+        border-radius: 11px;
+
+        cursor: pointer;
+
+        font-family: inherit;
+
+        font-size: 13px;
+
+        font-weight: 700;
+
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            opacity 0.2s ease;
+    }
+
+
+    button:hover {
+        transform: translateY(-2px);
+
+        box-shadow:
+            0 6px 16px rgba(15, 23, 42, 0.12);
+    }
+
+
+    button:active {
+        transform: translateY(0);
+    }
+
+
+    .primary-btn {
+        background:
+            linear-gradient(
+                135deg,
+                var(--primary),
+                var(--primary-dark)
+            );
+
+        color: white;
+
+        box-shadow:
+            0 5px 14px rgba(79, 70, 229, 0.2);
+    }
+
+
+    .success-btn {
+        background:
+            linear-gradient(
+                135deg,
+                #10b981,
+                #059669
+            );
+
+        color: white;
+    }
+
+
+    .danger-btn {
+        background:
+            linear-gradient(
+                135deg,
+                #ef4444,
+                #dc2626
+            );
+
+        color: white;
+    }
+
+
+    .warning-btn {
+        background:
+            linear-gradient(
+                135deg,
+                #f59e0b,
+                #d97706
+            );
+
+        color: white;
+    }
+
+
+    /* =========================================================
+       BUDGET
+       ========================================================= */
+
+    .budget-info {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(180px, 1fr));
+
+        gap: 14px;
+    }
+
+
+    .budget-box {
+        padding: 17px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #f8fafc,
+                #f1f5f9
+            );
+
+        border: 1px solid #e5e7eb;
+
+        border-radius: 13px;
+
+        transition: 0.2s ease;
+    }
+
+
+    .budget-box:hover {
+        transform: translateY(-2px);
+
+        box-shadow: var(--shadow-sm);
+    }
+
+
+    .budget-box strong {
+        display: block;
+
+        color: var(--muted);
+
+        font-size: 12px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.5px;
+
+        margin-bottom: 5px;
+    }
+
+
+    .budget-box p {
+        font-size: 21px;
+
+        font-weight: 800;
+    }
+
+
+    /* =========================================================
+       PROGRESS BARS
+       ========================================================= */
+
+    .progress {
+        height: 10px;
+
+        background: #e5e7eb;
+
+        border-radius: 20px;
+
+        overflow: hidden;
+
+        margin-top: 18px;
+    }
+
+
+    .progress-bar {
+        height: 100%;
+
+        width: 0%;
+
+        background:
+            linear-gradient(
+                90deg,
+                #10b981,
+                #34d399
+            );
+
+        border-radius: 20px;
+
+        transition:
+            width 0.6s cubic-bezier(.4,0,.2,1);
+    }
+
+
+    #budgetAlert,
+    #goalMessage {
+        font-size: 13px;
+
+        color: var(--muted);
+
+        margin-top: 10px;
+    }
+
+
+    /* =========================================================
+       FILTERS
+       ========================================================= */
+
+    .filters {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(180px, 1fr));
+
+        gap: 10px;
+    }
+
+
+    /* =========================================================
+       TRANSACTION TABLE
+       ========================================================= */
+
+    .transaction-table {
+        width: 100%;
+
+        border-collapse: separate;
+
+        border-spacing: 0;
+
+        margin-top: 10px;
+
+        overflow: hidden;
+    }
+
+
+    .transaction-table th {
+        padding: 14px;
+
+        background: #f8fafc;
+
+        color: #64748b;
+
+        font-size: 11px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.6px;
+
+        font-weight: 800;
+
+        border-bottom: 1px solid var(--border);
+    }
+
+
+    .transaction-table td {
+        padding: 14px;
+
+        border-bottom: 1px solid #f0f1f4;
+
+        font-size: 13px;
+
+        vertical-align: middle;
+    }
+
+
+    .transaction-table tbody tr {
+        transition: background 0.2s ease;
+    }
+
+
+    .transaction-table tbody tr:hover {
+        background: #f8faff;
+    }
+
+
+    .transaction-table td button {
+        padding: 7px 10px;
+
+        font-size: 11px;
+
+        margin: 2px;
+    }
+
+
+    /* =========================================================
+       CHARTS
+       ========================================================= */
+
+    .charts {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(320px, 1fr));
+
+        gap: 22px;
+    }
+
+
+    .chart-box {
+        position: relative;
+
+        height: 340px;
+
+        padding: 15px;
+
+        border-radius: 15px;
+
+        background: #fafbff;
+
+        border: 1px solid #eef0f5;
+    }
+
+
+    /* =========================================================
+       INSIGHTS
+       ========================================================= */
+
+    .insights {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(190px, 1fr));
+
+        gap: 14px;
+    }
+
+
+    .insight-box {
+        position: relative;
+
+        padding: 19px;
+
+        border-radius: 15px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #f8fafc,
+                #ffffff
+            );
+
+        border: 1px solid #edf0f4;
+
+        transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease;
+    }
+
+
+    .insight-box:hover {
+        transform: translateY(-3px);
+
+        box-shadow: var(--shadow-sm);
+    }
+
+
+    .insight-box strong {
+        display: block;
+
+        color: var(--muted);
+
+        font-size: 11px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.6px;
+
+        margin-bottom: 7px;
+    }
+
+
+    .insight-box p {
+        font-size: 14px;
+
+        font-weight: 600;
+    }
+
+
+    /* =========================================================
+       REPORT
+       ========================================================= */
+
+    .report-grid {
+        display: grid;
+
+        grid-template-columns:
+            repeat(auto-fit, minmax(170px, 1fr));
+
+        gap: 14px;
+    }
+
+
+    .report-box {
+        padding: 18px;
+
+        border-radius: 14px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #f8fafc,
+                #ffffff
+            );
+
+        border: 1px solid #edf0f4;
+    }
+
+
+    .report-box strong {
+        color: var(--muted);
+
+        font-size: 11px;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.5px;
+    }
+
+
+    .report-box p {
+        margin-top: 5px;
+
+        font-size: 21px;
+
+        font-weight: 800;
+    }
+
+
+    .button-row {
+        display: flex;
+
+        flex-wrap: wrap;
+
+        gap: 9px;
+
+        margin-top: 18px;
+    }
+
+
+    /* =========================================================
+       AI CHATBOT
+       ========================================================= */
+
+    .chat-button {
+        position: fixed;
+
+        right: 28px;
+
+        bottom: 28px;
+
+        width: 62px;
+
+        height: 62px;
+
+        border-radius: 50%;
+
+        background:
+            linear-gradient(
+                135deg,
+                #6366f1,
+                #7c3aed
+            );
+
+        color: white;
+
+        font-size: 25px;
+
+        border: 4px solid rgba(255,255,255,0.9);
+
+        box-shadow:
+            0 10px 30px rgba(79,70,229,0.35);
+
+        z-index: 9999;
+
+        animation: chatbotPulse 3s infinite;
+    }
+
+
+    .chat-button:hover {
+        transform: scale(1.08);
+
+        box-shadow:
+            0 15px 35px rgba(79,70,229,0.4);
+    }
+
+
+    @keyframes chatbotPulse {
+
+        0%, 100% {
+            box-shadow:
+                0 10px 30px rgba(79,70,229,0.3);
+        }
+
+        50% {
+            box-shadow:
+                0 10px 38px rgba(124,58,237,0.5);
+        }
+
+    }
+
+
+    .chat-box {
+        display: none;
+
+        position: fixed;
+
+        right: 28px;
+
+        bottom: 105px;
+
+        width: 390px;
+
+        max-width: calc(100% - 30px);
+
+        height: 560px;
+
+        background: rgba(255,255,255,0.96);
+
+        backdrop-filter: blur(20px);
+
+        border: 1px solid rgba(255,255,255,0.8);
+
+        border-radius: 22px;
+
+        box-shadow:
+            0 25px 70px rgba(15,23,42,0.22);
+
+        overflow: hidden;
+
+        z-index: 9999;
+
+        flex-direction: column;
+    }
+
+
+    .chat-header {
+        background:
+            linear-gradient(
+                135deg,
+                #4f46e5,
+                #7c3aed
+            );
+
+        color: white;
+
+        padding: 17px 18px;
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+    }
+
+
+    .chat-header h3 {
+        font-size: 15px;
+
+        font-weight: 800;
+    }
+
+
+    .close-chat {
+        background: rgba(255,255,255,0.12);
+
+        color: white;
+
+        padding: 6px 9px;
+
+        border-radius: 8px;
+    }
+
+
+    .quick-questions {
+        display: flex;
+
+        gap: 7px;
+
+        padding: 10px;
+
+        overflow-x: auto;
+
+        border-bottom: 1px solid #edf0f4;
+
+        background: #fafbff;
+    }
+
+
+    .quick-questions button {
+        background: #eef2ff;
+
+        color: #4f46e5;
+
+        white-space: nowrap;
+
+        font-size: 10px;
+
+        padding: 7px 10px;
+
+        border-radius: 20px;
+    }
+
+
+    .quick-questions button:hover {
+        background: #e0e7ff;
+    }
+
+
+    .chat-messages {
+        flex: 1;
+
+        padding: 16px;
+
+        overflow-y: auto;
+
+        background:
+            radial-gradient(
+                circle at 90% 10%,
+                rgba(99,102,241,0.05),
+                transparent 30%
+            );
+    }
+
+
+    .message {
+        padding: 11px 14px;
+
+        border-radius: 15px;
+
+        margin-bottom: 11px;
+
+        max-width: 86%;
+
+        line-height: 1.55;
+
+        font-size: 13px;
+
+        white-space: pre-wrap;
+
+        animation: messageIn 0.25s ease;
+    }
+
+
+    @keyframes messageIn {
+
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    }
+
+
+    .bot-message {
+        background: #f1f5f9;
+
+        color: #1e293b;
+
+        border-bottom-left-radius: 5px;
+    }
+
+
+    .user-message {
+        background:
+            linear-gradient(
+                135deg,
+                #6366f1,
+                #4f46e5
+            );
+
+        color: white;
+
+        margin-left: auto;
+
+        border-bottom-right-radius: 5px;
+
+        box-shadow:
+            0 4px 12px rgba(79,70,229,0.18);
+    }
+
+
+    .chat-input-area {
+        display: flex;
+
+        padding: 12px;
+
+        border-top: 1px solid #edf0f4;
+
+        gap: 8px;
+
+        background: white;
+    }
+
+
+    .chat-input-area input {
+        flex: 1;
+
+        border-radius: 12px;
+    }
+
+
+    .chat-input-area button {
+        width: 45px;
+
+        background:
+            linear-gradient(
+                135deg,
+                #6366f1,
+                #4f46e5
+            );
+
+        color: white;
+
+        font-size: 18px;
+
+        padding: 0;
+    }
+
+
+    /* =========================================================
+       DARK MODE
+       ========================================================= */
+
+    body.dark {
+        --bg: #0b1120;
+
+        --card: rgba(17, 24, 39, 0.94);
+
+        --text: #f3f4f6;
+
+        --muted: #9ca3af;
+
+        --border: #374151;
+
+        background:
+            radial-gradient(
+                circle at 10% 10%,
+                rgba(99,102,241,0.12),
+                transparent 25%
+            ),
+
+            radial-gradient(
+                circle at 90% 20%,
+                rgba(16,185,129,0.08),
+                transparent 25%
+            ),
+
+            #0b1120;
+
+        color: #f3f4f6;
+    }
+
+
+    body.dark .card,
+    body.dark .section {
+        background: rgba(17,24,39,0.94);
+
+        border-color: #1f2937;
+    }
+
+
+    body.dark input,
+    body.dark select {
+        background: #111827;
+
+        color: #f3f4f6;
+
+        border-color: #374151;
+    }
+
+
+    body.dark .transaction-table th {
+        background: #111827;
+
+        color: #9ca3af;
+
+        border-color: #374151;
+    }
+
+
+    body.dark .transaction-table td {
+        border-color: #1f2937;
+    }
+
+
+    body.dark .transaction-table tbody tr:hover {
+        background: #151e2e;
+    }
+
+
+    body.dark .budget-box,
+    body.dark .insight-box,
+    body.dark .report-box,
+    body.dark .chart-box {
+        background: #111827;
+
+        border-color: #1f2937;
+    }
+
+
+    body.dark .progress {
+        background: #374151;
+    }
+
+
+    body.dark .chat-box {
+        background: #111827;
+
+        border-color: #374151;
+    }
+
+
+    body.dark .chat-messages {
+        background: #0f172a;
+    }
+
+
+    body.dark .bot-message {
+        background: #1f2937;
+
+        color: #e5e7eb;
+    }
+
+
+    body.dark .quick-questions {
+        background: #111827;
+
+        border-color: #374151;
+    }
+
+
+    body.dark .chat-input-area {
+        background: #111827;
+
+        border-color: #374151;
+    }
+
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 900px) {
+
+        .container {
+            width: 92%;
+        }
+
+        header {
+            padding: 25px;
+        }
+
+        .cards {
+            grid-template-columns:
+                repeat(2, 1fr);
+        }
+
+    }
+
+
+    @media (max-width: 600px) {
+
+        .container {
+            width: 94%;
+
+            padding-top: 15px;
+        }
+
+
+        header {
+            flex-direction: column;
+
+            align-items: flex-start;
+
+            padding: 22px;
+
+            border-radius: 18px;
+        }
+
+
+        header h1 {
+            font-size: 24px;
+        }
+
+
+        .cards {
+            grid-template-columns: 1fr 1fr;
+
+            gap: 10px;
+        }
+
+
+        .card {
+            padding: 15px;
+        }
+
+
+        .card p {
+            font-size: 20px;
+        }
+
+
+        .section {
+            padding: 18px;
+
+            border-radius: 16px;
+        }
+
+
+        .section h2 {
+            font-size: 17px;
+        }
+
+
+        .charts {
+            grid-template-columns: 1fr;
+        }
+
+
+        .chart-box {
+            height: 290px;
+        }
+
+
+        .transaction-table {
+            min-width: 700px;
+        }
+
+
+        .chat-box {
+            right: 15px;
+
+            bottom: 88px;
+
+            width: calc(100% - 30px);
+
+            height: 520px;
+        }
+
+
+        .chat-button {
+            right: 15px;
+
+            bottom: 15px;
+        }
+
+    }
+
+
+    @media (max-width: 400px) {
+
+        .cards {
+            grid-template-columns: 1fr;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .budget-info,
+        .report-grid,
+        .insights {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+
+    /* =========================================================
+       PRINT
+       ========================================================= */
+
+    @media print {
+
+        body {
+            background: white !important;
+
+            color: black !important;
+        }
+
+
+        .chat-button,
+        .chat-box,
+        button,
+        input,
+        select {
+            display: none !important;
+        }
+
+
+        .section,
+        .card {
+            box-shadow: none !important;
+
+            border: 1px solid #ddd;
+        }
+
+
+        header {
+            box-shadow: none;
+
+            color: white;
+        }
+
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>💰 Personal Expense Tracker</h1>
+            <p>Manage your income, expenses, budget and savings</p>
+        </div>
+
+        <button class="dark-btn" onclick="toggleDarkMode()">
+            🌙 Dark Mode
+        </button>
+    </header>
+
+
+    <!-- DASHBOARD -->
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Transactions</h3>
+            <p id="totalTransactions">0</p>
+        </div>
+
+        <div class="card">
+            <h3>This Month Spending</h3>
+            <p class="expense" id="monthlySpending">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>This Month Income</h3>
+            <p class="income" id="monthlyIncome">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Top Spending Category</h3>
+            <p id="topCategory">-</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Balance</h3>
+            <p class="balance" id="totalBalance">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Income</h3>
+            <p class="income" id="totalIncome">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Total Expenses</h3>
+            <p class="expense" id="totalExpenses">₹0</p>
+        </div>
+
+        <div class="card">
+            <h3>Savings</h3>
+            <p class="balance" id="totalSavings">₹0</p>
+        </div>
+
+    </div>
+
+
+    <!-- ADD TRANSACTION -->
+
+    <div class="section">
+
+        <h2>➕ Add Transaction</h2>
+
+        <div class="form-grid">
+
+            <input
+                type="text"
+                id="description"
+                placeholder="Description"
+            >
+
+            <input
+                type="number"
+                id="amount"
+                placeholder="Amount"
+                min="0"
+            >
+
+            <select id="type">
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+            </select>
+
+            <select id="category">
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Education">Education</option>
+                <option value="Health">Health</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <input
+                type="date"
+                id="date"
+            >
+
+            <button
+                class="primary-btn"
+                onclick="addTransaction()"
+            >
+                Add Transaction
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- BUDGET -->
+
+    <div class="section">
+
+        <h2>🎯 Monthly Budget</h2>
+
+        <div class="form-grid">
+
+            <input
+                type="number"
+                id="budgetInput"
+                placeholder="Enter monthly budget"
+                min="0"
+            >
+
+            <button
+                class="primary-btn"
+                onclick="setBudget()"
+            >
+                Set Budget
+            </button>
+
+        </div>
+
+        <br>
+
+        <div class="budget-info">
+
+            <div class="budget-box">
+                <strong>Budget</strong>
+                <p id="budgetAmount">₹0</p>
+            </div>
+
+            <div class="budget-box">
+                <strong>Spent</strong>
+                <p id="budgetSpent">₹0</p>
+            </div>
+
+            <div class="budget-box">
+                <strong>Remaining</strong>
+                <p id="budgetRemaining">₹0</p>
+            </div>
+
+            <div class="budget-box">
+                <strong>Usage</strong>
+                <p id="budgetPercentage">0%</p>
+            </div>
+
+        </div>
+
+        <div class="progress">
+            <div
+                class="progress-bar"
+                id="budgetProgress"
+            ></div>
+        </div>
+
+        <p id="budgetAlert" style="margin-top:10px;"></p>
+
+    </div>
+
+
+    <!-- SAVINGS GOAL -->
+
+    <div class="section">
+
+        <h2>💎 Savings Goal</h2>
+
+        <div class="form-grid">
+
+            <input
+                type="number"
+                id="savingsGoalInput"
+                placeholder="Enter savings goal"
+                min="0"
+            >
+
+            <button
+                class="success-btn"
+                onclick="setSavingsGoal()"
+            >
+                Set Goal
+            </button>
+
+        </div>
+
+        <br>
+
+        <div class="budget-info">
+
+            <div class="budget-box">
+                <strong>Goal</strong>
+                <p id="goalAmount">₹0</p>
+            </div>
+
+            <div class="budget-box">
+                <strong>Current Savings</strong>
+                <p id="goalSavings">₹0</p>
+            </div>
+
+            <div class="budget-box">
+                <strong>Remaining</strong>
+                <p id="goalRemaining">₹0</p>
+            </div>
+
+            <div class="budget-box">
+                <strong>Progress</strong>
+                <p id="goalPercentage">0%</p>
+            </div>
+
+        </div>
+
+        <div class="progress">
+            <div
+                class="progress-bar"
+                id="goalProgress"
+            ></div>
+        </div>
+
+        <p id="goalMessage" style="margin-top:10px;"></p>
+
+    </div>
+
+
+    <!-- SEARCH / FILTER -->
+
+    <div class="section">
+
+        <h2>🔎 Search Transactions</h2>
+
+        <div class="filters">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search description..."
+                oninput="displayTransactions()"
+            >
+
+            <select
+                id="filterCategory"
+                onchange="displayTransactions()"
+            >
+                <option value="all">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Education">Education</option>
+                <option value="Health">Health</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <select
+                id="filterType"
+                onchange="displayTransactions()"
+            >
+                <option value="all">All Types</option>
+                <option value="expense">Expenses</option>
+                <option value="income">Income</option>
+            </select>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSACTIONS -->
+
+    <div class="section">
+
+        <h2>📋 Transaction History</h2>
+
+        <div style="overflow-x:auto;">
+
+            <table class="transaction-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="transactionList"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- CHARTS -->
+
+    <div class="section">
+
+        <h2>📊 Spending Analysis</h2>
+
+        <div class="charts">
+
+            <div class="chart-box">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SMART INSIGHTS -->
+
+    <div class="section">
+
+        <h2>🧠 Smart Spending Insights</h2>
+
+        <div class="insights">
+
+            <div class="insight-box">
+                <strong>Highest Expense</strong>
+                <p id="highestExpense">-</p>
+            </div>
+
+            <div class="insight-box">
+                <strong>Top Category</strong>
+                <p id="insightTopCategory">-</p>
+            </div>
+
+            <div class="insight-box">
+                <strong>Monthly Change</strong>
+                <p id="monthlyChange">-</p>
+            </div>
+
+            <div class="insight-box">
+                <strong>Savings</strong>
+                <p id="insightSavings">₹0</p>
+            </div>
+
+            <div class="insight-box">
+                <strong>Financial Insight</strong>
+                <p id="financialInsight">Add transactions to see insights.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT -->
+
+    <div class="section">
+
+        <h2>📅 Financial Report</h2>
+
+        <div class="form-grid">
+
+            <input
+                type="date"
+                id="reportStart"
+            >
+
+            <input
+                type="date"
+                id="reportEnd"
+            >
+
+            <button
+                class="primary-btn"
+                onclick="generateReport()"
+            >
+                Generate Report
+            </button>
+
+            <button
+                class="warning-btn"
+                onclick="clearReport()"
+            >
+                Clear Report
+            </button>
+
+        </div>
+
+        <br>
+
+        <div class="report-grid">
+
+            <div class="report-box">
+                <strong>Income</strong>
+                <p id="reportIncome">₹0</p>
+            </div>
+
+            <div class="report-box">
+                <strong>Expenses</strong>
+                <p id="reportExpenses">₹0</p>
+            </div>
+
+            <div class="report-box">
+                <strong>Balance</strong>
+                <p id="reportBalance">₹0</p>
+            </div>
+
+            <div class="report-box">
+                <strong>Transactions</strong>
+                <p id="reportCount">0</p>
+            </div>
+
+        </div>
+
+        <br>
+
+        <div id="categoryReport"></div>
+
+        <div class="button-row">
+
+            <button
+                class="primary-btn"
+                onclick="window.print()"
+            >
+                🖨️ Print / Save PDF
+            </button>
+
+            <button
+                class="success-btn"
+                onclick="exportCSV()"
+            >
+                📥 Export CSV
+            </button>
+
+            <button
+                class="warning-btn"
+                onclick="backupData()"
+            >
+                💾 Backup JSON
+            </button>
+
+            <button
+                class="primary-btn"
+                onclick="restoreData()"
+            >
+                ♻️ Restore JSON
+            </button>
+
+            <button
+                class="danger-btn"
+                onclick="clearAllData()"
+            >
+                🗑️ Clear All Data
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- AI CHATBOT BUTTON -->
+
+<button
+    class="chat-button"
+    onclick="toggleChat()"
+    title="Open AI Expense Assistant"
+>
+    💬
+</button>
+
+
+<!-- AI CHATBOT -->
+
+<div class="chat-box" id="chatBox">
+
+    <div class="chat-header">
+
+        <h3>🤖 AI Expense Assistant</h3>
+
+        <button
+            class="close-chat"
+            onclick="toggleChat()"
+        >
+            ✕
+        </button>
+
+    </div>
+
+
+    <div class="quick-questions">
+
+        <button
+            onclick="quickQuestion('What is my balance?')"
+        >
+            Balance
+        </button>
+
+        <button
+            onclick="quickQuestion('How much did I spend this month?')"
+        >
+            Spending
+        </button>
+
+        <button
+            onclick="quickQuestion('What is my top spending category?')"
+        >
+            Top Category
+        </button>
+
+        <button
+            onclick="quickQuestion('Am I within my budget?')"
+        >
+            Budget
+        </button>
+
+    </div>
+
+
+    <div
+        class="chat-messages"
+        id="chatMessages"
+    >
+
+        <div class="message bot-message">
+
+            👋 Hi! I'm your AI Expense Assistant.
+
+            <br><br>
+
+            I can analyze your income, expenses, budget and savings.
+
+            <br><br>
+
+            Try asking:
+
+            <br>
+            • What is my balance?
+            <br>
+            • Analyze my spending.
+            <br>
+            • How can I save more money?
+            <br>
+            • Which category am I spending the most on?
+            <br>
+            • Am I within my budget?
+
+        </div>
+
+    </div>
+
+
+    <div class="chat-input-area">
+
+        <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask me something..."
+            onkeydown="handleChatKey(event)"
+        >
+
+        <button onclick="sendChatMessage()">
+            ➤
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =========================
+       DATA
+    ========================= */
+
+    let transactions =
+        JSON.parse(localStorage.getItem("transactions")) || [];
+
+    let budget =
+        Number(localStorage.getItem("budget")) || 0;
+
+    let savingsGoal =
+        Number(localStorage.getItem("savingsGoal")) || 0;
+
+    let categoryChart;
+    let monthlyChart;
+
+
+    /* =========================
+       INITIALIZATION
+    ========================= */
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark");
+        }
+
+        document.getElementById("date").value =
+            new Date().toISOString().split("T")[0];
+
+        updateDashboard();
+        displayTransactions();
+        updateBudget();
+        updateSavingsGoal();
+        updateCharts();
+        updateInsights();
+
+    });
+
+
+    /* =========================
+       ADD TRANSACTION
+    ========================= */
+
+    function addTransaction() {
+
+        const description =
+            document.getElementById("description").value.trim();
+
+        const amount =
+            Number(document.getElementById("amount").value);
+
+        const type =
+            document.getElementById("type").value;
+
+        const category =
+            document.getElementById("category").value;
+
+        const date =
+            document.getElementById("date").value;
+
+        if (!description || !amount || amount <= 0 || !date) {
+
+            alert("Please enter all transaction details.");
+
+            return;
+        }
+
+        const transaction = {
+
+            id: Date.now(),
+
+            description: description,
+
+            amount: amount,
+
+            type: type,
+
+            category: category,
+
+            date: date
+
+        };
+
+        transactions.push(transaction);
+
+        saveData();
+
+        document.getElementById("description").value = "";
+        document.getElementById("amount").value = "";
+
+        updateEverything();
+
+    }
+
+
+    /* =========================
+       SAVE DATA
+    ========================= */
+
+    function saveData() {
+
+        localStorage.setItem(
+            "transactions",
+            JSON.stringify(transactions)
+        );
+
+        localStorage.setItem(
+            "budget",
+            budget
+        );
+
+        localStorage.setItem(
+            "savingsGoal",
+            savingsGoal
+        );
+
+    }
+
+
+    /* =========================
+       DASHBOARD
+    ========================= */
+
+    function updateDashboard() {
+
+        const totalIncome =
+            transactions
+                .filter(t => t.type === "income")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const totalExpenses =
+            transactions
+                .filter(t => t.type === "expense")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const balance =
+            totalIncome - totalExpenses;
+
+        const currentMonth =
+            new Date().toISOString().slice(0, 7);
+
+        const monthlyIncome =
+            transactions
+                .filter(t =>
+                    t.type === "income" &&
+                    String(t.date).startsWith(currentMonth)
+                )
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const monthlySpending =
+            transactions
+                .filter(t =>
+                    t.type === "expense" &&
+                    String(t.date).startsWith(currentMonth)
+                )
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const categories = {};
+
+        transactions
+            .filter(t => t.type === "expense")
+            .forEach(t => {
+
+                categories[t.category] =
+                    (categories[t.category] || 0) +
+                    Number(t.amount);
+
+            });
+
+        let topCategory = "-";
+
+        const categoryEntries =
+            Object.entries(categories);
+
+        if (categoryEntries.length > 0) {
+
+            categoryEntries.sort(
+                (a, b) => b[1] - a[1]
+            );
+
+            topCategory =
+                categoryEntries[0][0];
+
+        }
+
+        document.getElementById(
+            "totalTransactions"
+        ).textContent = transactions.length;
+
+        document.getElementById(
+            "monthlySpending"
+        ).textContent = formatMoney(monthlySpending);
+
+        document.getElementById(
+            "monthlyIncome"
+        ).textContent = formatMoney(monthlyIncome);
+
+        document.getElementById(
+            "topCategory"
+        ).textContent = topCategory;
+
+        document.getElementById(
+            "totalBalance"
+        ).textContent = formatMoney(balance);
+
+        document.getElementById(
+            "totalIncome"
+        ).textContent = formatMoney(totalIncome);
+
+        document.getElementById(
+            "totalExpenses"
+        ).textContent = formatMoney(totalExpenses);
+
+        document.getElementById(
+            "totalSavings"
+        ).textContent = formatMoney(balance);
+
+    }
+
+
+    /* =========================
+       DISPLAY TRANSACTIONS
+    ========================= */
+
+    function displayTransactions() {
+
+        const list =
+            document.getElementById("transactionList");
+
+        const search =
+            document
+                .getElementById("searchInput")
+                .value
+                .toLowerCase();
+
+        const category =
+            document.getElementById("filterCategory").value;
+
+        const type =
+            document.getElementById("filterType").value;
+
+        const filtered =
+            transactions.filter(t => {
+
+                const matchesSearch =
+                    t.description
+                        .toLowerCase()
+                        .includes(search);
+
+                const matchesCategory =
+                    category === "all" ||
+                    t.category === category;
+
+                const matchesType =
+                    type === "all" ||
+                    t.type === type;
+
+                return (
+                    matchesSearch &&
+                    matchesCategory &&
+                    matchesType
+                );
+
+            });
+
+        list.innerHTML = "";
+
+        if (filtered.length === 0) {
+
+            list.innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align:center;">
+                        No transactions found.
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        filtered
+            .sort(
+                (a, b) =>
+                    new Date(b.date) -
+                    new Date(a.date)
+            )
+            .forEach(t => {
+
+                const row =
+                    document.createElement("tr");
+
+                row.innerHTML = `
+
+                    <td>${escapeHTML(t.date)}</td>
+
+                    <td>${escapeHTML(t.description)}</td>
+
+                    <td>${escapeHTML(t.category)}</td>
+
+                    <td>
+                        <span class="${
+                            t.type === "income"
+                                ? "income"
+                                : "expense"
+                        }">
+                            ${
+                                t.type === "income"
+                                    ? "Income"
+                                    : "Expense"
+                            }
+                        </span>
+                    </td>
+
+                    <td class="${
+                        t.type === "income"
+                            ? "income"
+                            : "expense"
+                    }">
+                        ${
+                            t.type === "income"
+                                ? "+"
+                                : "-"
+                        }${formatMoney(t.amount)}
+                    </td>
+
+                    <td>
+
+                        <button
+                            class="warning-btn"
+                            onclick="editTransaction(${t.id})"
+                        >
+                            Edit
+                        </button>
+
+                        <button
+                            class="danger-btn"
+                            onclick="deleteTransaction(${t.id})"
+                        >
+                            Delete
+                        </button>
+
+                    </td>
+                `;
+
+                list.appendChild(row);
+
+            });
+
+    }
+
+
+    /* =========================
+       EDIT TRANSACTION
+    ========================= */
+
+    function editTransaction(id) {
+
+        const transaction =
+            transactions.find(t => t.id === id);
+
+        if (!transaction) return;
+
+        const description =
+            prompt(
+                "Description:",
+                transaction.description
+            );
+
+        if (description === null) return;
+
+        const amount =
+            prompt(
+                "Amount:",
+                transaction.amount
+            );
+
+        if (amount === null) return;
+
+        transaction.description =
+            description.trim();
+
+        transaction.amount =
+            Number(amount);
+
+        saveData();
+
+        updateEverything();
+
+    }
+
+
+    /* =========================
+       DELETE TRANSACTION
+    ========================= */
+
+    function deleteTransaction(id) {
+
+        if (!confirm("Delete this transaction?")) {
+            return;
+        }
+
+        transactions =
+            transactions.filter(
+                t => t.id !== id
+            );
+
+        saveData();
+
+        updateEverything();
+
+    }
+
+
+    /* =========================
+       BUDGET
+    ========================= */
+
+    function setBudget() {
+
+        const value =
+            Number(
+                document.getElementById(
+                    "budgetInput"
+                ).value
+            );
+
+        if (value < 0) return;
+
+        budget = value;
+
+        saveData();
+
+        updateBudget();
+
+    }
+
+
+    function updateBudget() {
+
+        const currentMonth =
+            new Date().toISOString().slice(0, 7);
+
+        const spent =
+            transactions
+                .filter(t =>
+                    t.type === "expense" &&
+                    String(t.date).startsWith(currentMonth)
+                )
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const remaining =
+            budget - spent;
+
+        let percentage =
+            budget > 0
+                ? (spent / budget) * 100
+                : 0;
+
+        const displayPercentage =
+            Math.round(percentage);
+
+        document.getElementById(
+            "budgetAmount"
+        ).textContent = formatMoney(budget);
+
+        document.getElementById(
+            "budgetSpent"
+        ).textContent = formatMoney(spent);
+
+        document.getElementById(
+            "budgetRemaining"
+        ).textContent = formatMoney(remaining);
+
+        document.getElementById(
+            "budgetPercentage"
+        ).textContent =
+            displayPercentage + "%";
+
+        const progress =
+            document.getElementById(
+                "budgetProgress"
+            );
+
+        progress.style.width =
+            Math.min(percentage, 100) + "%";
+
+        const alertBox =
+            document.getElementById(
+                "budgetAlert"
+            );
+
+        if (budget === 0) {
+
+            alertBox.textContent =
+                "Set a monthly budget to track your spending.";
+
+        } else if (percentage >= 100) {
+
+            alertBox.textContent =
+                "🚨 You are over your monthly budget.";
+
+        } else if (percentage >= 90) {
+
+            alertBox.textContent =
+                "⚠️ You have used more than 90% of your budget.";
+
+        } else if (percentage >= 80) {
+
+            alertBox.textContent =
+                "⚠️ You have used more than 80% of your budget.";
+
+        } else {
+
+            alertBox.textContent =
+                "✅ You are within your budget.";
+
+        }
+
+    }
+
+
+    /* =========================
+       SAVINGS GOAL
+    ========================= */
+
+    function setSavingsGoal() {
+
+        const value =
+            Number(
+                document.getElementById(
+                    "savingsGoalInput"
+                ).value
+            );
+
+        if (value < 0) return;
+
+        savingsGoal = value;
+
+        saveData();
+
+        updateSavingsGoal();
+
+    }
+
+
+    function updateSavingsGoal() {
+
+        const income =
+            transactions
+                .filter(t => t.type === "income")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const expenses =
+            transactions
+                .filter(t => t.type === "expense")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const savings =
+            income - expenses;
+
+        const remaining =
+            Math.max(
+                savingsGoal - savings,
+                0
+            );
+
+        const percentage =
+            savingsGoal > 0
+                ? Math.min(
+                    (savings / savingsGoal) * 100,
+                    100
+                )
+                : 0;
+
+        document.getElementById(
+            "goalAmount"
+        ).textContent =
+            formatMoney(savingsGoal);
+
+        document.getElementById(
+            "goalSavings"
+        ).textContent =
+            formatMoney(savings);
+
+        document.getElementById(
+            "goalRemaining"
+        ).textContent =
+            formatMoney(remaining);
+
+        document.getElementById(
+            "goalPercentage"
+        ).textContent =
+            Math.round(percentage) + "%";
+
+        document.getElementById(
+            "goalProgress"
+        ).style.width =
+            percentage + "%";
+
+        const message =
+            document.getElementById(
+                "goalMessage"
+            );
+
+        if (savingsGoal === 0) {
+
+            message.textContent =
+                "Set a savings goal to start tracking.";
+
+        } else if (savings >= savingsGoal) {
+
+            message.textContent =
+                "🎉 Congratulations! You reached your savings goal.";
+
+        } else {
+
+            message.textContent =
+                "Keep going! You are making progress toward your goal.";
+
+        }
+
+    }
+
+
+    /* =========================
+       CHARTS
+    ========================= */
+
+    function updateCharts() {
+
+        const categories = {};
+
+        transactions
+            .filter(t => t.type === "expense")
+            .forEach(t => {
+
+                categories[t.category] =
+                    (categories[t.category] || 0) +
+                    Number(t.amount);
+
+            });
+
+        const categoryLabels =
+            Object.keys(categories);
+
+        const categoryValues =
+            Object.values(categories);
+
+        const categoryCanvas =
+            document.getElementById(
+                "categoryChart"
+            );
+
+        if (categoryChart) {
+            categoryChart.destroy();
+        }
+
+        categoryChart =
+            new Chart(
+                categoryCanvas,
+                {
+                    type: "doughnut",
+
+                    data: {
+                        labels: categoryLabels,
+
+                        datasets: [{
+                            data: categoryValues
+                        }]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                }
+            );
+
+
+        const monthlyData = {};
+
+        transactions.forEach(t => {
+
+            const month =
+                String(t.date).slice(0, 7);
+
+            if (!monthlyData[month]) {
+
+                monthlyData[month] = {
+                    income: 0,
+                    expense: 0
+                };
+
+            }
+
+            if (t.type === "income") {
+
+                monthlyData[month].income +=
+                    Number(t.amount);
+
+            } else {
+
+                monthlyData[month].expense +=
+                    Number(t.amount);
+
+            }
+
+        });
+
+        const months =
+            Object.keys(monthlyData).sort();
+
+        const incomeValues =
+            months.map(
+                m => monthlyData[m].income
+            );
+
+        const expenseValues =
+            months.map(
+                m => monthlyData[m].expense
+            );
+
+        const monthlyCanvas =
+            document.getElementById(
+                "monthlyChart"
+            );
+
+        if (monthlyChart) {
+            monthlyChart.destroy();
+        }
+
+        monthlyChart =
+            new Chart(
+                monthlyCanvas,
+                {
+                    type: "bar",
+
+                    data: {
+                        labels: months,
+
+                        datasets: [
+                            {
+                                label: "Income",
+                                data: incomeValues
+                            },
+                            {
+                                label: "Expenses",
+                                data: expenseValues
+                            }
+                        ]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                }
+            );
+
+    }
+
+
+    /* =========================
+       INSIGHTS
+    ========================= */
+
+    function updateInsights() {
+
+        const expenses =
+            transactions.filter(
+                t => t.type === "expense"
+            );
+
+        if (expenses.length === 0) {
+
+            document.getElementById(
+                "highestExpense"
+            ).textContent = "-";
+
+            document.getElementById(
+                "insightTopCategory"
+            ).textContent = "-";
+
+            document.getElementById(
+                "monthlyChange"
+            ).textContent = "-";
+
+            document.getElementById(
+                "insightSavings"
+            ).textContent = "₹0";
+
+            document.getElementById(
+                "financialInsight"
+            ).textContent =
+                "Add expenses to receive spending insights.";
+
+            return;
+        }
+
+        const highest =
+            [...expenses].sort(
+                (a, b) =>
+                    Number(b.amount) -
+                    Number(a.amount)
+            )[0];
+
+        document.getElementById(
+            "highestExpense"
+        ).textContent =
+            highest.description +
+            " - " +
+            formatMoney(highest.amount);
+
+
+        const categories = {};
+
+        expenses.forEach(t => {
+
+            categories[t.category] =
+                (categories[t.category] || 0) +
+                Number(t.amount);
+
+        });
+
+        const top =
+            Object.entries(categories)
+                .sort(
+                    (a, b) => b[1] - a[1]
+                )[0];
+
+        document.getElementById(
+            "insightTopCategory"
+        ).textContent =
+            top[0] +
+            " - " +
+            formatMoney(top[1]);
+
+
+        const income =
+            transactions
+                .filter(t => t.type === "income")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const expenseTotal =
+            expenses.reduce(
+                (sum, t) =>
+                    sum + Number(t.amount),
+                0
+            );
+
+        const savings =
+            income - expenseTotal;
+
+        document.getElementById(
+            "insightSavings"
+        ).textContent =
+            formatMoney(savings);
+
+
+        document.getElementById(
+            "financialInsight"
+        ).textContent =
+            top[1] > expenseTotal * 0.4
+                ? "A large portion of your expenses is concentrated in " +
+                  top[0] +
+                  ". Consider reviewing this category."
+                : "Your expenses are distributed across multiple categories.";
+
+    }
+
+
+    /* =========================
+       REPORT
+    ========================= */
+
+    function generateReport() {
+
+        const start =
+            document.getElementById(
+                "reportStart"
+            ).value;
+
+        const end =
+            document.getElementById(
+                "reportEnd"
+            ).value;
+
+        if (!start || !end) {
+
+            alert("Please select both dates.");
+
+            return;
+        }
+
+        const filtered =
+            transactions.filter(
+                t =>
+                    t.date >= start &&
+                    t.date <= end
+            );
+
+        const income =
+            filtered
+                .filter(t => t.type === "income")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        const expenses =
+            filtered
+                .filter(t => t.type === "expense")
+                .reduce(
+                    (sum, t) =>
+                        sum + Number(t.amount),
+                    0
+                );
+
+        document.getElementById(
+            "reportIncome"
+        ).textContent =
+            formatMoney(income);
+
+        document.getElementById(
+            "reportExpenses"
+        ).textContent =
+            formatMoney(expenses);
+
+        document.getElementById(
+            "reportBalance"
+        ).textContent =
+            formatMoney(income - expenses);
+
+        document.getElementById(
+            "reportCount"
+        ).textContent =
+            filtered.length;
+
+
+        const categories = {};
+
+        filtered
+            .filter(t => t.type === "expense")
+            .forEach(t => {
+
+                categories[t.category] =
+                    (categories[t.category] || 0) +
+                    Number(t.amount);
+
+            });
+
+        let html =
+            "<h3>Category-wise Spending</h3><br>";
+
+        Object.entries(categories)
+            .sort((a, b) => b[1] - a[1])
+            .forEach(([category, amount]) => {
+
+                html += `
+                    <p>
+                        <strong>${escapeHTML(category)}</strong>:
+                        ${formatMoney(amount)}
+                    </p>
+                `;
+
+            });
+
+        document.getElementById(
+            "categoryReport"
+        ).innerHTML = html;
+
+    }
+
+
+    function clearReport() {
+
+        document.getElementById(
+            "reportStart"
+        ).value = "";
+
+        document.getElementById(
+            "reportEnd"
+        ).value = "";
+
+        document.getElementById(
+            "reportIncome"
+        ).textContent = "₹0";
+
+        document.getElementById(
+            "reportExpenses"
+        ).textContent = "₹0";
+
+        document.getElementById(
+            "reportBalance"
+        ).textContent = "₹0";
+
+        document.getElementById(
+            "reportCount"
+        ).textContent = "0";
+
+        document.getElementById(
+            "categoryReport"
+        ).innerHTML = "";
+
+    }
+
+
+    /* =========================
+       CSV EXPORT
+    ========================= */
+
+    function exportCSV() {
+
+        if (transactions.length === 0) {
+
+            alert("No transactions to export.");
+
+            return;
+        }
+
+        let csv =
+            "Date,Description,Category,Type,Amount\n";
+
+        transactions.forEach(t => {
+
+            csv +=
+                `"${t.date}","${t.description.replace(/"/g, '""')}","${t.category}","${t.type}","${t.amount}"\n`;
+
+        });
+
+        const blob =
+            new Blob(
+                [csv],
+                {
+                    type: "text/csv"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            "expense-tracker.csv";
+
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+    }
+
+
+    /* =========================
+       BACKUP
+    ========================= */
+
+    function backupData() {
+
+        const backup = {
+
+            application:
+                "Personal Expense Tracker",
+
+            version:
+                "1.0",
+
+            exportedAt:
+                new Date().toISOString(),
+
+            transactions:
+                transactions,
+
+            budget:
+                budget,
+
+            savingsGoal:
+                savingsGoal,
+
+            darkMode:
+                document.body.classList.contains("dark")
+
+        };
+
+        const blob =
+            new Blob(
+                [
+                    JSON.stringify(
+                        backup,
+                        null,
+                        2
+                    )
+                ],
+                {
+                    type: "application/json"
+                }
+            );
+
+        const url =
+            URL.createObjectURL(blob);
+
+        const a =
+            document.createElement("a");
+
+        a.href = url;
+
+        a.download =
+            "expense-tracker-backup.json";
+
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+    }
+
+
+    /* =========================
+       RESTORE
+    ========================= */
+
+    function restoreData() {
+
+        const input =
+            document.createElement("input");
+
+        input.type = "file";
+
+        input.accept = ".json";
+
+        input.onchange =
+            function(event) {
+
+                const file =
+                    event.target.files[0];
+
+                if (!file) return;
+
+                const reader =
+                    new FileReader();
+
+                reader.onload =
+                    function(e) {
+
+                        try {
+
+                            const data =
+                                JSON.parse(
+                                    e.target.result
+                                );
+
+                            if (
+                                !data.transactions ||
+                                !Array.isArray(
+                                    data.transactions
+                                )
+                            ) {
+
+                                alert(
+                                    "Invalid backup file."
+                                );
+
+                                return;
+                            }
+
+                            transactions =
+                                data.transactions;
+
+                            budget =
+                                Number(
+                                    data.budget || 0
+                                );
+
+                            savingsGoal =
+                                Number(
+                                    data.savingsGoal || 0
+                                );
+
+                            saveData();
+
+                            if (data.darkMode) {
+
+                                document.body.classList.add(
+                                    "dark"
+                                );
+
+                            } else {
+
+                                document.body.classList.remove(
+                                    "dark"
+                                );
+
+                            }
+
+                            updateEverything();
+
+                            alert(
+                                "Data restored successfully!"
+                            );
+
+                        } catch (error) {
+
+                            alert(
+                                "Could not restore backup."
+                            );
+
+                        }
+
+                    };
+
+                reader.readAsText(file);
+
+            };
+
+        input.click();
+
+    }
+
+
+    /* =========================
+       CLEAR DATA
+    ========================= */
+
+    function clearAllData() {
+
+        if (
+            !confirm(
+                "Are you sure you want to delete ALL data?"
+            )
+        ) {
+            return;
+        }
+
+        transactions = [];
+
+        budget = 0;
+
+        savingsGoal = 0;
+
+        saveData();
+
+        updateEverything();
+
+    }
+
+
+    /* =========================
+       DARK MODE
+    ========================= */
+
+    function toggleDarkMode() {
+
+        document.body.classList.toggle("dark");
+
+        localStorage.setItem(
+            "darkMode",
+            document.body.classList.contains("dark")
+        );
+
+    }
+
+
+    /* =========================
+       AI CHATBOT
+    ========================= */
+
+    function toggleChat() {
+
+        const chatBox =
+            document.getElementById("chatBox");
+
+        if (
+            chatBox.style.display === "flex"
+        ) {
+
+            chatBox.style.display = "none";
+
+        } else {
+
+            chatBox.style.display = "flex";
+
+            setTimeout(() => {
+
+                document
+                    .getElementById("chatInput")
+                    .focus();
+
+            }, 100);
+
+        }
+
+    }
+
+
+    function quickQuestion(question) {
+
+        document.getElementById(
+            "chatInput"
+        ).value = question;
+
+        sendChatMessage();
+
+    }
+
+
+    function handleChatKey(event) {
+
+        if (event.key === "Enter") {
+
+            sendChatMessage();
+
+        }
+
+    }
+
+
+    function addChatMessage(message, sender) {
+
+        const messages =
+            document.getElementById(
+                "chatMessages"
+            );
+
+        const div =
+            document.createElement("div");
+
+        div.className =
+            sender === "user"
+                ? "message user-message"
+                : "message bot-message";
+
+        div.textContent = message;
+
+        messages.appendChild(div);
+
+        messages.scrollTop =
+            messages.scrollHeight;
+
+        return div;
+
+    }
+
+
+    /* =========================
+       REAL AI CHAT
+    ========================= */
+
+    async function sendChatMessage() {
+
+        const input =
+            document.getElementById(
+                "chatInput"
+            );
+
+        const message =
+            input.value.trim();
+
+        if (!message) return;
+
+
+        /* Show user's message */
+
+        addChatMessage(
+            message,
+            "user"
+        );
+
+        input.value = "";
+
+
+        /* Show loading */
+
+        const loadingMessage =
+            addChatMessage(
+                "🤔 Thinking...",
+                "bot"
+            );
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "http://localhost:5000/api/chat",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify({
+
+                                message:
+                                    message,
+
+                                transactions:
+                                    transactions,
+
+                                budget:
+                                    budget,
+
+                                savingsGoal:
+                                    savingsGoal
+
+                            })
+                    }
+                );
+
+
+            const data =
+                await response.json();
+
+
+            /* Remove loading */
+
+            loadingMessage.remove();
+
+
+            if (data.success) {
+
+                addChatMessage(
+                    data.reply,
+                    "bot"
+                );
+
+            } else {
+
+                addChatMessage(
+                    "❌ AI could not generate a response.",
+                    "bot"
+                );
+
+                console.error(
+                    data.error
+                );
+
+            }
+
+
+        } catch (error) {
+
+            console.error(
+                "AI Chat Error:",
+                error
+            );
+
+            loadingMessage.remove();
+
+            addChatMessage(
+                "❌ Cannot connect to the AI server. Please make sure `node server.js` is running.",
+                "bot"
+            );
+
+        }
+
+    }
+
+
+    /* =========================
+       HELPER FUNCTIONS
+    ========================= */
+
+    function formatMoney(amount) {
+
+        return "₹" +
+            Number(amount || 0)
+                .toLocaleString("en-IN", {
+                    maximumFractionDigits: 2
+                });
+
+    }
+
+
+    function escapeHTML(value) {
+
+        return String(value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+    }
+
+
+    /* =========================
+       UPDATE EVERYTHING
+    ========================= */
+
+    function updateEverything() {
+
+        updateDashboard();
+
+        displayTransactions();
+
+        updateBudget();
+
+        updateSavingsGoal();
+
+        updateCharts();
+
+        updateInsights();
+
+    }
+
+</script>
+
+</body>
+</html>
